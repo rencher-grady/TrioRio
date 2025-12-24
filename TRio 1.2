@@ -1,0 +1,39 @@
+import requests
+import pytz
+from datetime import datetime
+
+CITIES = {
+    "Moscow": "Europe/Moscow",
+    "Sydney": "Australia/Sydney",
+    "New York": "America/New_York"
+}
+
+def get_weather(city_name):
+    try:
+        # format=%c+%t returns strictly [Emoji] [Temp] (e.g., ☀️ +75°F)
+        # &u forces Fahrenheit
+        r = requests.get(f"https://wttr.in/{city_name}?format=%c+%t&u")
+        return r.text.strip() if r.status_code == 200 else "N/A"
+    except:
+        return "Connection Error"
+
+def run_dashboard():
+    # Table Header
+    print(f"{'CITY':<12} | {'DATE':<12} | {'TIME':<10} | {'TEMP (F)'}")
+    print("-" * 52)
+
+    for city, tz_name in CITIES.items():
+        # Military Time Logic
+        target_tz = pytz.timezone(tz_name)
+        city_time = datetime.now(target_tz)
+        
+        date_str = city_time.strftime("%Y-%m-%d")
+        time_str = city_time.strftime("%H:%M:%S")
+        
+        # Weather Display (Stripped of City Name)
+        weather_str = get_weather(city)
+        
+        print(f"{city:<12} | {date_str:<12} | {time_str:<10} | {weather_str}")
+
+if __name__ == "__main__":
+    run_dashboard()
